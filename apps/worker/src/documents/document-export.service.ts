@@ -127,6 +127,8 @@ export class DocumentExportService {
   private r2(): S3Client {
     return new S3Client({
       region: 'auto',
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       endpoint: this.config.get<string>('R2_ENDPOINT'),
       credentials: {
         accessKeyId: this.config.get<string>('R2_ACCESS_KEY_ID')!,
