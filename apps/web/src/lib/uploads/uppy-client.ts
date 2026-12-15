@@ -301,6 +301,15 @@ async function confirmPendingSimpleUploads(
   }
 }
 
+/** Turn Uppy's failure into something a user (or whoever they report it to) can act on. */
+function describeUploadFailure(file: { error?: unknown; response?: { status?: number } } | undefined): string {
+  const status = file?.response?.status;
+  const raw = typeof file?.error === 'string' ? file.error : file?.error instanceof Error ? file.error.message : '';
+  if (status && status >= 400) return `The file store refused the upload (HTTP ${status})`;
+  if (!raw || /unknown error/i.test(raw)) return 'The file store refused the upload';
+  return raw;
+}
+
 /** One-shot upload helper for discussions / documents. */
 export async function uploadFilesWithUppy(
   options: CreateUploadUppyOptions,
@@ -319,8 +328,7 @@ export async function uploadFilesWithUppy(
     }
     const result = await uppy.upload();
     if (result?.failed?.length) {
-      const err = result.failed[0]?.error;
-      throw new Error(typeof err === 'string' && err ? err : 'Upload failed');
+      throw new Error(describeUploadFailure(result.failed[0]));
     }
     await confirmPendingSimpleUploads(uppy, options);
   } finally {

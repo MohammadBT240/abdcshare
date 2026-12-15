@@ -36,6 +36,10 @@ export class R2StorageAdapter implements StoragePort {
     this.objectPrefix = config.get<string>('R2_OBJECT_PREFIX', 'abdcshare');
     this.client = new S3Client({
       region: 'auto',
+      // Only send checksums an operation requires. By default the SDK signs a CRC32
+      // of an empty body into presigned PUT/part URLs, so browser uploads never match.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       endpoint,
       credentials: {
         accessKeyId: config.get<string>('R2_ACCESS_KEY_ID')!,
